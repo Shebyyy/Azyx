@@ -84,6 +84,7 @@ class CommunityCharts extends StatelessWidget {
             mediaId: media.id!,
             mediaTitle: media.title ?? media.titleRomaji ?? '',
             mediaPoster: media.coverImage ?? media.image ?? '',
+            mediaYear: media.releaseYear,
             isManga: false,
           ),
         ],

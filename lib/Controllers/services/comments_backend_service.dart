@@ -35,6 +35,17 @@ class CommentsBackendService extends GetxController {
     }
   }
 
+  String get _anilistToken => AuthKeys.anilistToken.get<String>('');
+
+  Map<String, dynamic> _authFields(String? token) {
+    final anilistToken = _anilistToken;
+    return {
+      if (token != null && token.isNotEmpty) 'access_token': token,
+      if (token != null && token.isNotEmpty) 'token': token,
+      if (anilistToken.isNotEmpty) 'anilist_token': anilistToken,
+    };
+  }
+
   Future<List<Comment>> fetchComments(
     String mediaId, {
     int page = 1,
@@ -111,6 +122,7 @@ class CommentsBackendService extends GetxController {
     required String mediaType,
     required String content,
     String tag = 'General',
+    int? year,
     int? parentId,
   }) async {
     if (currentUserId == null) return null;
@@ -129,12 +141,11 @@ class CommentsBackendService extends GetxController {
           'media_id': mediaId,
           'type': mediaType,
           'title': title,
-          'year': 2025,
+          if (year != null && year > 0) 'year': year,
           'poster': poster,
         },
         'tag': tag,
-        if (token != null && token.isNotEmpty) 'access_token': token,
-        if (token != null && token.isNotEmpty) 'token': token,
+        ..._authFields(token),
         if (parentId != null) 'parent_id': parentId,
       };
       final response = await http.post(
@@ -173,8 +184,7 @@ class CommentsBackendService extends GetxController {
             'username': currentUsername ?? 'AzyX User',
             if (currentUserAvatar != null) 'avatar': currentUserAvatar,
           },
-          'access_token': token,
-          'token': token,
+          ..._authFields(token),
           'content': content,
         }),
       );
@@ -199,13 +209,13 @@ class CommentsBackendService extends GetxController {
         body: json.encode({
           'action': 'delete',
           'comment_id': commentId,
+          'client_type': _clientType,
           'user_info': {
             'user_id': currentUserId,
             'username': currentUsername ?? 'AzyX User',
             if (currentUserAvatar != null) 'avatar': currentUserAvatar,
           },
-          if (token != null && token.isNotEmpty) 'access_token': token,
-          if (token != null && token.isNotEmpty) 'token': token,
+          ..._authFields(token),
         }),
       );
       return response.statusCode == 200;
@@ -227,14 +237,14 @@ class CommentsBackendService extends GetxController {
         body: json.encode({
           'action': 'create',
           'comment_id': commentId,
+          'client_type': _clientType,
           'reporter_info': {
             'user_id': currentUserId,
             'username': currentUsername ?? 'AzyX User',
           },
           'reason': reason,
           if (notes != null && notes.isNotEmpty) 'notes': notes,
-          if (token != null && token.isNotEmpty) 'access_token': token,
-          if (token != null && token.isNotEmpty) 'token': token,
+          ..._authFields(token),
         }),
       );
       return response.statusCode == 201 || response.statusCode == 200;
@@ -247,14 +257,20 @@ class CommentsBackendService extends GetxController {
     required String voteType,
   }) async {
     if (currentUserId == null) return null;
+    final token = await _authToken;
     try {
       final response = await http.post(
         Uri.parse('$_baseUrl/votes'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({
           'comment_id': commentId,
-          'user_info': {'user_id': currentUserId},
+          'user_info': {
+            'user_id': currentUserId,
+            if (currentUsername != null) 'username': currentUsername,
+            'client_type': _clientType,
+          },
           'vote_type': voteType,
+          ..._authFields(token),
         }),
       );
       if (response.statusCode == 200) {

@@ -466,6 +466,7 @@ class _DetailsScreenState extends State<MangaDetailsScreen> {
                                         mediaId: id.value,
                                         mediaTitle: title.value,
                                         mediaPoster: image.value,
+                                        mediaYear: mediaData.value.releaseYear,
                                         isManga: true,
                                       )
                                     else
