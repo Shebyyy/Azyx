@@ -534,6 +534,7 @@ class _AnimeDetailsScreenState extends State<AnimeDetailsScreen> {
                                             media.coverImage ??
                                             media.image ??
                                             '',
+                                        mediaYear: media.releaseYear,
                                         isManga: false,
                                       )
                                     else

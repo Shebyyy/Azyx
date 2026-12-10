@@ -81,6 +81,13 @@ class AnilistMediaData {
   @ignore
   int? endDay;
   String? get format => type;
+
+  int? get releaseYear {
+    if (startYear != null) return startYear;
+    final match = RegExp(r'\d{4}').firstMatch(startDate ?? '');
+    return match == null ? null : int.tryParse(match.group(0)!);
+  }
+
   AnilistMediaData({
     this.id,
     this.title,

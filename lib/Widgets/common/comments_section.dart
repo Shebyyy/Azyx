@@ -14,12 +14,14 @@ class CommentsSection extends StatefulWidget {
   final String mediaId;
   final String mediaTitle;
   final String mediaPoster;
+  final int? mediaYear;
   final bool isManga;
   const CommentsSection({
     super.key,
     required this.mediaId,
     required this.mediaTitle,
     required this.mediaPoster,
+    this.mediaYear,
     required this.isManga,
   });
   @override
@@ -179,6 +181,7 @@ class _CommentsSectionState extends State<CommentsSection> {
           mediaType: mediaType,
           content: text,
           tag: 'General',
+          year: widget.mediaYear,
           parentId: parentCommentId,
         );
         if (newComment != null) {
@@ -197,6 +200,7 @@ class _CommentsSectionState extends State<CommentsSection> {
           mediaType: mediaType,
           content: text,
           tag: _selectedTag.value,
+          year: widget.mediaYear,
         );
         if (newComment != null) {
           _comments.insert(0, newComment);
@@ -282,8 +286,13 @@ class _CommentsSectionState extends State<CommentsSection> {
       return;
     }
     final colors = Theme.of(context).colorScheme;
-    const reasons = ['Spam', 'Spoilers', 'Harassment', 'Off-topic'];
-    String selectedReason = reasons.first;
+    const reasons = <String, String>{
+      'Spam': 'spam',
+      'Spoilers': 'spoiler',
+      'Harassment': 'harassment',
+      'Off-topic': 'off_topic',
+    };
+    String selectedReason = reasons.keys.first;
     final notesCtrl = TextEditingController();
 
     final submitted = await showDialog<bool>(
@@ -295,7 +304,7 @@ class _CommentsSectionState extends State<CommentsSection> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ...reasons.map(
+              ...reasons.keys.map(
                 (r) => RadioListTile<String>(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
@@ -338,7 +347,7 @@ class _CommentsSectionState extends State<CommentsSection> {
       if (commentId > 0) {
         final ok = await _commentsService.reportComment(
           commentId: commentId,
-          reason: selectedReason,
+          reason: reasons[selectedReason] ?? 'other',
           notes: notesCtrl.text.trim(),
         );
         azyxSnackBar(ok ? 'Report submitted' : 'Failed to submit report');
